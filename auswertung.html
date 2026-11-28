@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Würfel-Experiment – Auswertung</title>
+  <title>Schweinewürfeln – Auswertung</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <style>
     :root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172033;background:#f3f6fb;font-synthesis:none}
@@ -22,7 +22,7 @@
     .hidden{display:none!important}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
     .metric{background:#fff;border:1px solid #e2e8f0;border-radius:15px;padding:17px}.metric .name{font-size:.86rem;color:#65748b}.metric strong{display:block;font-size:1.9rem;line-height:1.2;margin-top:6px;font-variant-numeric:tabular-nums}
     .section-title{margin:0 0 5px;font-size:1.15rem}.section-sub{margin:0 0 16px;color:#68778d;font-size:.9rem;line-height:1.5}
-    .chart-wrap{position:relative;height:390px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.88rem;white-space:nowrap}
+    .chart-wrap{position:relative;height:390px}.chart-controls{display:flex;align-items:center;gap:10px;margin:0 0 12px}.chart-toggle{display:inline-flex;align-items:center;gap:9px;font-weight:600;font-size:.9rem;color:#43516a;cursor:pointer}.chart-toggle input{width:18px;height:18px;margin:0;accent-color:#64748b;cursor:pointer}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.88rem;white-space:nowrap}
     th,td{text-align:right;padding:10px 11px;border-bottom:1px solid #e9eef5;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}th{color:#53627a;font-weight:700;background:#f8fafd}
     .actions{display:flex;gap:9px;flex-wrap:wrap}.small{font-size:.82rem}.tag{display:inline-block;background:#edf4ff;color:#2452a6;padding:4px 8px;border-radius:999px;font-size:.78rem;font-weight:700}
     .selection-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -40,7 +40,7 @@
 <main>
   <section id="login-panel" class="panel login">
     <p class="eyebrow">Lehrkraft · geschützter Bereich</p>
-    <h1>Würfel-Auswertung</h1>
+    <h1>Schweinewürfeln – Auswertung</h1>
     <p class="muted">Bitte mit dem Lehrkraft-Konto anmelden.</p>
     <form id="login-form">
       <div class="field"><label for="email">E-Mail-Adresse</label><input id="email" type="email" autocomplete="username" required></div>
@@ -52,14 +52,14 @@
 
   <section id="dashboard" class="hidden">
     <header class="top">
-      <div><p class="eyebrow">Statistische Auswertung</p><h1>Würfel-Experiment</h1><span class="tag">Messreihen einzeln auswählen</span></div>
+      <div><p class="eyebrow">Statistische Auswertung</p><h1>Schweinewürfeln</h1><span class="tag">Messreihen einzeln auswählen</span></div>
       <div class="actions"><button id="refresh-button" class="secondary">Aktualisieren</button><button id="csv-button" class="secondary">CSV exportieren</button><button id="logout-button" class="secondary">Abmelden</button></div>
     </header>
     <p id="dashboard-status" class="muted small" role="status">Daten werden geladen …</p>
 
     <section class="panel">
       <h2 class="section-title">Messreihen ein- und ausblenden</h2>
-      <p class="section-sub">Jeder Datensatz ist eine eigene Messreihe. Wähle eine oder mehrere Messreihen aus. Die Balken zeigen jeweils deren relative Häufigkeiten; die violette Linie zeigt die kumulierte Verteilung aller ausgewählten Würfe.</p>
+      <p class="section-sub">Jeder Datensatz ist eine eigene Messreihe. Wähle eine oder mehrere Messreihen aus. Die fünf Kurven zeigen für jede Schweineposition die kumulierte relative Häufigkeit über die ausgewählten Messreihen in chronologischer Reihenfolge.</p>
       <div class="selection-toolbar">
         <span id="selection-info" class="muted small">Messreihen werden geladen …</span>
         <div class="selection-actions">
@@ -68,37 +68,38 @@
         </div>
       </div>
       <div id="record-list" class="record-list"><p class="empty">Noch keine Messreihen vorhanden.</p></div>
-      <div class="note">Die kumulierte relative Häufigkeit wird korrekt gewichtet berechnet: Wir addieren zuerst die absoluten Häufigkeiten aller ausgewählten Messreihen und teilen dann durch die Gesamtzahl aller Würfe. Es wird nicht der Mittelwert einzelner Prozentwerte gebildet. Der Eingangszeitpunkt dient zur Identifikation jeder Messreihe.</div>
+      <div class="note">Die kumulierte relative Häufigkeit wird korrekt gewichtet berechnet: Wir addieren zuerst die absoluten Häufigkeiten aller ausgewählten Messreihen und teilen dann durch die Gesamtzahl aller Schweinewürfe. Es wird nicht der Mittelwert einzelner Prozentwerte gebildet. Der Eingangszeitpunkt dient zur Identifikation jeder Messreihe. Die fünf Schweinepositionen müssen nicht gleich wahrscheinlich sein; 20 % ist nur ein Vergleichswert für eine hypothetische Gleichverteilung.</div>
     </section>
 
     <section class="cards">
       <article class="metric"><span class="name">Ausgewählte Messreihen</span><strong id="record-count">–</strong></article>
-      <article class="metric"><span class="name">Würfe in der Auswahl</span><strong id="roll-count">–</strong></article>
-      <article class="metric"><span class="name">Theoretische Häufigkeit je Augenzahl</span><strong>16,67 %</strong></article>
+      <article class="metric"><span class="name">Schweinewürfe in der Auswahl</span><strong id="roll-count">–</strong></article>
+      <article class="metric"><span class="name">Vergleichswert bei Gleichverteilung</span><strong>20,00 %</strong></article>
     </section>
 
     <section class="panel">
-      <h2 class="section-title">Relative Häufigkeiten der ausgewählten Messreihen</h2>
-      <p id="chart-subtitle" class="section-sub">Jede Balkenfarbe steht für eine einzelne Messreihe. Die Linien zeigen die kumulierte Auswahl und den theoretischen Wert.</p>
-      <div class="chart-wrap"><canvas id="frequency-chart" aria-label="Vergleich der relativen Häufigkeiten einzelner Messreihen" role="img"></canvas></div>
+      <h2 class="section-title">Kumulierte relative Häufigkeiten der fünf Schweinepositionen</h2>
+      <p id="chart-subtitle" class="section-sub">Jede farbige Kurve steht für eine Schweineposition. Ein Punkt wird nach jeder ausgewählten Messreihe ergänzt; die x-Achse zeigt die bis dahin kumulierte Zahl der Schweinewürfe.</p>
+      <div class="chart-controls"><label class="chart-toggle" for="reference-line-toggle"><input id="reference-line-toggle" type="checkbox"> Vergleichslinie 1/5 (20 %) für Gleichverteilung anzeigen</label></div>
+      <div class="chart-wrap"><canvas id="frequency-chart" aria-label="Fünf kumulierte relative Häufigkeitskurven für die Schweinepositionen Seite, Rücken, Füße, Schnauze und Backe" role="img"></canvas></div>
     </section>
 
     <section class="panel">
       <h2 class="section-title">Kumulierte Auswertung der Auswahl</h2>
-      <p class="section-sub">Die absoluten Häufigkeiten aller ausgewählten Messreihen werden addiert. Die relativen Häufigkeiten beziehen sich auf alle Würfe dieser Auswahl.</p>
-      <div class="table-wrap"><table><thead><tr><th>Augenzahl</th><th>Absolute Häufigkeit</th><th>Relative Häufigkeit</th></tr></thead><tbody id="summary-body"></tbody></table></div>
+      <p class="section-sub">Die absoluten Häufigkeiten aller ausgewählten Messreihen werden addiert. Die relativen Häufigkeiten beziehen sich auf alle Schweinewürfe dieser Auswahl.</p>
+      <div class="table-wrap"><table><thead><tr><th>Position</th><th>Absolute Häufigkeit</th><th>Relative Häufigkeit</th></tr></thead><tbody id="summary-body"></tbody></table></div>
     </section>
 
     <section class="panel">
       <h2 class="section-title">Ausgewählte Messreihen im Detail</h2>
       <p class="section-sub">Jede Zeile entspricht einem Datensatz. Messreihen, die nicht ausgewählt sind, erscheinen hier nicht.</p>
-      <div class="table-wrap"><table><thead><tr><th>Eingangszeit</th><th>Kennung</th><th>Würfe</th><th>h(1)</th><th>h(2)</th><th>h(3)</th><th>h(4)</th><th>h(5)</th><th>h(6)</th></tr></thead><tbody id="selected-rows-body"></tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>Eingangszeit</th><th>Kennung</th><th>Würfe</th><th>Seite</th><th>Rücken</th><th>Füße</th><th>Schnauze</th><th>Backe</th></tr></thead><tbody id="selected-rows-body"></tbody></table></div>
     </section>
 
     <section class="panel">
       <h2 class="section-title">Neueste Messreihen</h2>
       <p class="section-sub">Die neuesten 15 eingegangenen Datensätze. Der CSV-Export enthält alle geladenen Messreihen.</p>
-      <div class="table-wrap"><table><thead><tr><th>Eingangszeit</th><th>Kennung</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>Würfe</th></tr></thead><tbody id="recent-rows-body"></tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>Eingangszeit</th><th>Kennung</th><th>Seite</th><th>Rücken</th><th>Füße</th><th>Schnauze</th><th>Backe</th><th>Würfe</th></tr></thead><tbody id="recent-rows-body"></tbody></table></div>
     </section>
   </section>
 </main>
@@ -108,9 +109,10 @@
 
   // Dieselben öffentlichen Projektangaben wie in deiner Schüler-Eingabeseite eintragen.
   const SUPABASE_URL = 'https://nzujsgiwllnbqameygxz.supabase.co';
-  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Cep0GIwZnrJLNshnZzMwdA_lNtErFte';
-  const TABLE = 'wuerfel_messreihen';
-  const FIELDS = ['anzahl_1','anzahl_2','anzahl_3','anzahl_4','anzahl_5','anzahl_6'];
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_DEIN_PUBLIC_KEY';
+  const TABLE = 'schweine_messreihen';
+  const FIELDS = ['seite','ruecken','fuesse','schnauze','backe'];
+  const POSITION_LABELS = ['Seite','Rücken','Füße','Schnauze','Backe'];
   const PAGE_SIZE = 1000;
   const COLORS = ['#2563eb','#0f9d78','#db8b25','#8b5cf6','#d14b72','#0891b2','#718096','#a3a300','#b45309','#0e7490','#be123c','#4d7c0f'];
 
@@ -121,6 +123,7 @@
   const dashStatus = $('dashboard-status');
   let supabase = null;
   let chart = null;
+  let showReferenceLine = false;
   let allRows = [];
   let selectedIds = null;
   let knownIds = new Set();
@@ -147,7 +150,7 @@
   }
   function rowLabel(row) {
     const shortId = String(row.id).slice(0, 6);
-    return `${timestampLabel(row)} · ${formatNumber(totalForRow(row))} Würfe · #${shortId}`;
+    return `${timestampLabel(row)} · ${formatNumber(totalForRow(row))} Schweinewürfe · #${shortId}`;
   }
 
   async function loadAllRows() {
@@ -156,7 +159,7 @@
       const to = from + PAGE_SIZE - 1;
       const { data, error } = await supabase
         .from(TABLE)
-        .select('id,created_at,anzahl_1,anzahl_2,anzahl_3,anzahl_4,anzahl_5,anzahl_6,gesamtzahl')
+        .select('id,created_at,seite,ruecken,fuesse,schnauze,backe,gesamtzahl')
         .order('created_at', { ascending: false })
         .order('id', { ascending: false })
         .range(from, to);
@@ -232,7 +235,7 @@
     body.replaceChildren();
     stats.faceTotals.forEach((count,index) => {
       const row = document.createElement('tr');
-      makeCell(row, String(index + 1));
+      makeCell(row, POSITION_LABELS[index]);
       makeCell(row, formatNumber(count));
       makeCell(row, stats.totalRolls ? formatPercent(count / stats.totalRolls) : '–');
       body.appendChild(row);
@@ -254,7 +257,7 @@
     if (rows.length === 0) {
       const tr = document.createElement('tr');
       const td = makeCell(tr, 'Bitte wähle mindestens eine Messreihe aus.');
-      td.colSpan = 9;
+      td.colSpan = 8;
       body.appendChild(tr);
     }
   }
@@ -273,57 +276,103 @@
     if (allRows.length === 0) {
       const tr = document.createElement('tr');
       const td = makeCell(tr, 'Noch keine Messreihen vorhanden.');
-      td.colSpan = 9;
+      td.colSpan = 8;
       body.appendChild(tr);
     }
   }
 
-  function renderChart(rows, pooledStats) {
+  function renderChart(rows) {
     if (chart) chart.destroy();
-    const datasets = rows.map((row,index) => {
-      const total = totalForRow(row);
-      return {
-        label: rowLabel(row),
-        data: FIELDS.map(field => total ? Number(row[field] || 0) / total * 100 : 0),
-        backgroundColor: COLORS[index % COLORS.length],
-        borderRadius: 5,
-        borderSkipped: false
-      };
+
+    // Kumulierung erfolgt chronologisch. Nicht ausgewählte Messreihen werden ausgelassen.
+    const chronologicalRows = [...rows].sort((a, b) => {
+      const timeDifference = new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+      if (timeDifference !== 0) return timeDifference;
+      return String(a.id).localeCompare(String(b.id));
     });
 
-    if (pooledStats.totalRolls > 0) {
-      datasets.push({
-        type: 'line',
-        label: 'Ausgewählte Messreihen zusammen (gewichtet)',
-        data: pooledStats.faceTotals.map(count => count / pooledStats.totalRolls * 100),
-        borderColor: '#7c3aed', backgroundColor: '#7c3aed', borderWidth: 3,
-        pointRadius: 4, pointHoverRadius: 6, tension: 0.15
+    const faceColors = ['#2563eb', '#dc2626', '#16a34a', '#d97706', '#9333ea'];
+    const cumulativeCounts = [0, 0, 0, 0, 0];
+    let cumulativeRolls = 0;
+    const cumulativePoints = [];
+
+    for (const row of chronologicalRows) {
+      const rowTotal = totalForRow(row);
+      if (rowTotal <= 0) continue;
+      cumulativeRolls += rowTotal;
+      FIELDS.forEach((field, index) => {
+        cumulativeCounts[index] += Number(row[field] || 0);
+      });
+      cumulativePoints.push({
+        x: cumulativeRolls,
+        values: cumulativeCounts.map(count => count / cumulativeRolls * 100)
       });
     }
-    datasets.push({
-      type: 'line', label: 'Theoretisch (fairer Würfel)',
-      data: [100/6,100/6,100/6,100/6,100/6,100/6],
-      borderColor: '#e28a36', backgroundColor: '#e28a36', borderDash: [6,5],
-      pointRadius: 0, borderWidth: 2
-    });
+
+    const datasets = FIELDS.map((field, index) => ({
+      label: POSITION_LABELS[index],
+      data: cumulativePoints.map(point => ({ x: point.x, y: point.values[index] })),
+      borderColor: faceColors[index],
+      backgroundColor: faceColors[index],
+      borderWidth: 2.5,
+      pointRadius: cumulativePoints.length > 60 ? 1.5 : 3,
+      pointHoverRadius: 5,
+      pointBackgroundColor: faceColors[index],
+      tension: 0,
+      fill: false
+    }));
+
+    // Hypothetische Gleichverteilung als optionale horizontale Vergleichslinie; sie ist keine Aussage über die tatsächliche Wahrscheinlichkeit.
+    if (showReferenceLine && cumulativeRolls > 0) {
+      datasets.push({
+        label: 'Gleichverteilung (20 %; nur Vergleich)',
+        data: [{ x: 0, y: 20 }, { x: cumulativeRolls, y: 20 }],
+        borderColor: '#64748b',
+        backgroundColor: '#64748b',
+        borderDash: [7, 5],
+        borderWidth: 2,
+        pointRadius: 0,
+        pointHoverRadius: 0,
+        tension: 0,
+        fill: false
+      });
+    }
 
     if (typeof Chart === 'undefined') {
       setStatus(dashStatus, 'Die Daten sind geladen; das Diagramm konnte nicht geladen werden. Prüfe die Internetverbindung.', 'error');
       return;
     }
+
     chart = new Chart($('frequency-chart'), {
-      type: 'bar',
-      data: { labels: ['1','2','3','4','5','6'], datasets },
+      type: 'line',
+      data: { datasets },
       options: {
-        responsive: true, maintainAspectRatio: false,
-        interaction: { mode: 'index', intersect: false },
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 250 },
+        interaction: { mode: 'nearest', intersect: false, axis: 'x' },
         scales: {
-          y: { beginAtZero: true, title: { display: true, text: 'Relative Häufigkeit (%)' }, ticks: { callback: value => `${value} %` } },
-          x: { title: { display: true, text: 'Augenzahl' } }
+          x: {
+            type: 'linear',
+            min: 0,
+            title: { display: true, text: 'Kumulierte Anzahl der Schweinewürfe' },
+            ticks: { callback: value => formatNumber(value) }
+          },
+          y: {
+            min: 0,
+            max: 100,
+            title: { display: true, text: 'Kumulierte relative Häufigkeit (%)' },
+            ticks: { callback: value => `${value} %` }
+          }
         },
         plugins: {
           legend: { position: 'bottom' },
-          tooltip: { callbacks: { label: context => `${context.dataset.label}: ${context.parsed.y.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})} %` } }
+          tooltip: {
+            callbacks: {
+              title: items => items.length ? `Nach insgesamt ${formatNumber(items[0].parsed.x)} Schweinewürfen` : '',
+              label: context => `${context.dataset.label}: ${context.parsed.y.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`
+            }
+          }
         }
       }
     });
@@ -335,12 +384,12 @@
     $('record-count').textContent = formatNumber(pooledStats.rowCount);
     $('roll-count').textContent = formatNumber(pooledStats.totalRolls);
     $('chart-subtitle').textContent = selectedRows.length
-      ? `${formatNumber(selectedRows.length)} einzelne Messreihe(n) im Vergleich; violette Linie = gewichtete gemeinsame Verteilung.`
+      ? `${formatNumber(selectedRows.length)} ausgewählte Messreihe(n), chronologisch kumuliert. Jede Kurve zeigt eine Schweineposition; jeder Punkt markiert den Stand nach einer weiteren Messreihe. ${showReferenceLine ? 'Die gestrichelte Linie zeigt 20 % als Vergleich einer hypothetischen Gleichverteilung, nicht als theoretisch gesicherte Wahrscheinlichkeit.' : 'Die 20%-Vergleichslinie ist ausgeblendet.'}`
       : 'Bitte wähle mindestens eine Messreihe aus.';
     renderSummary(pooledStats);
     renderSelectedRows(selectedRows);
     updateSelectionInfo();
-    renderChart(selectedRows, pooledStats);
+    renderChart(selectedRows);
   }
 
   function render(rows) {
@@ -389,6 +438,10 @@
   });
 
   $('refresh-button').addEventListener('click', refreshDashboard);
+  $('reference-line-toggle').addEventListener('change', () => {
+    showReferenceLine = $('reference-line-toggle').checked;
+    renderAnalysis();
+  });
   $('select-all-button').addEventListener('click', () => {
     selectedIds = new Set(allRows.map(row => row.id));
     renderRecordControls();
@@ -410,7 +463,7 @@
     const lines = [headers.map(safeCsv).join(';'), ...allRows.map(row => headers.map(key => safeCsv(row[key])).join(';'))];
     const blob = new Blob(['\ufeff' + lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
     const url = URL.createObjectURL(blob); const a = document.createElement('a');
-    a.href = url; a.download = `wuerfel-messreihen-${new Date().toISOString().slice(0,10)}.csv`;
+    a.href = url; a.download = `schweine-messreihen-${new Date().toISOString().slice(0,10)}.csv`;
     document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
   });
 
